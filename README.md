@@ -536,8 +536,7 @@ This application is intended for:
 
 # 14. License
 
-A license has not yet been specified. An appropriate open-source license should be added before distributing the project.
-
+MIT
 ---
 
 # 15. Author and Project Information
