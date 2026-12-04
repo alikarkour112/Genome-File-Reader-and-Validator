@@ -19,20 +19,378 @@ from Bio.PDB import PDBParser, MMCIFParser
 st.set_page_config(
     page_title="Genome File Reader & Validator",
     page_icon="🧬",
-    layout="wide"
-)
-
-st.title("Genome File Reader & Validator")
-
-st.write(
-    "Upload a biological sequence or structural file "
-    "to detect its format, validate its basic structure, "
-    "and display its contents."
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
 
 # =========================================================
-# 2. SUPPORTED FILE FORMATS
+# 2. PROFESSIONAL UI DESIGN
+# =========================================================
+
+st.markdown("""
+<style>
+
+/* =========================================
+   GLOBAL BACKGROUND
+========================================= */
+
+.stApp {
+    background-color: #F4F7FB;
+}
+
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    max-width: 1450px;
+}
+
+
+/* =========================================
+   SECTION HEADINGS
+========================================= */
+
+.section-heading {
+    color: #173B57;
+    font-size: 22px;
+    font-weight: 750;
+    margin-top: 12px;
+    margin-bottom: 17px;
+}
+
+.sub-heading {
+    color: #24536F;
+    font-size: 17px;
+    font-weight: 700;
+    margin-top: 15px;
+    margin-bottom: 12px;
+}
+
+
+/* =========================================
+   METRIC CARDS
+========================================= */
+
+div[data-testid="stMetric"] {
+    background: white;
+    border: 1px solid #E3EAF2;
+    padding: 18px 20px;
+    border-radius: 13px;
+
+    box-shadow:
+        0 3px 12px rgba(20, 50, 80, 0.04);
+}
+
+div[data-testid="stMetricLabel"] {
+    color: #61758A;
+    font-weight: 600;
+}
+
+div[data-testid="stMetricValue"] {
+    color: #173B57;
+    font-weight: 750;
+}
+
+
+/* =========================================
+   SIDEBAR
+========================================= */
+
+section[data-testid="stSidebar"] {
+    background-color: #102A43;
+}
+
+section[data-testid="stSidebar"] * {
+    color: #F1F5F9;
+}
+
+section[data-testid="stSidebar"] hr {
+    border-color: #35536B;
+}
+
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.stButton > button {
+    background: linear-gradient(
+        100deg,
+        #176B91,
+        #087E8B
+    );
+
+    color: white;
+    border: none;
+    border-radius: 9px;
+
+    padding: 10px 22px;
+    font-weight: 650;
+
+    transition: all 0.2s ease;
+}
+
+.stButton > button:hover {
+    background: linear-gradient(
+        100deg,
+        #125575,
+        #066873
+    );
+
+    color: white;
+    border: none;
+
+    transform: translateY(-1px);
+}
+
+
+/* =========================================
+   DOWNLOAD BUTTONS
+========================================= */
+
+.stDownloadButton > button {
+    background-color: #E6F3F5;
+    color: #087E8B;
+
+    border: 1px solid #B8DDE0;
+    border-radius: 9px;
+
+    font-weight: 650;
+}
+
+.stDownloadButton > button:hover {
+    background-color: #D5ECEE;
+    color: #075D68;
+    border-color: #87C7CC;
+}
+
+
+/* =========================================
+   FILE UPLOADER
+========================================= */
+
+[data-testid="stFileUploader"] {
+    background-color: white;
+    border: 1px dashed #9DBBCB;
+    border-radius: 13px;
+    padding: 18px;
+}
+
+
+/* =========================================
+   DATAFRAMES
+========================================= */
+
+div[data-testid="stDataFrame"] {
+    border: 1px solid #E3EAF2;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+
+/* =========================================
+   EXPANDERS
+========================================= */
+
+div[data-testid="stExpander"] {
+    background-color: white;
+    border: 1px solid #E3EAF2;
+    border-radius: 11px;
+}
+
+
+/* =========================================
+   TABS
+========================================= */
+
+.stTabs [data-baseweb="tab-list"] {
+    gap: 8px;
+}
+
+.stTabs [data-baseweb="tab"] {
+    background-color: white;
+    border-radius: 8px 8px 0 0;
+    padding: 10px 18px;
+    color: #35536B;
+    font-weight: 600;
+}
+
+.stTabs [aria-selected="true"] {
+    background-color: #E6F3F5 !important;
+    color: #087E8B !important;
+}
+
+
+/* =========================================
+   INFORMATION CARDS
+========================================= */
+
+.info-card {
+    background-color: white;
+
+    border: 1px solid #E3EAF2;
+    border-left: 4px solid #087E8B;
+
+    border-radius: 10px;
+
+    padding: 16px 18px;
+    margin: 10px 0;
+
+    color: #35536B;
+    line-height: 1.7;
+}
+
+
+/* =========================================
+   STATUS LABELS
+========================================= */
+
+.status-valid {
+    background-color: #E3F5EC;
+    color: #167347;
+
+    padding: 10px 16px;
+    border-radius: 8px;
+
+    font-weight: 700;
+    display: inline-block;
+}
+
+.status-warning {
+    background-color: #FFF3D8;
+    color: #946200;
+
+    padding: 10px 16px;
+    border-radius: 8px;
+
+    font-weight: 700;
+    display: inline-block;
+}
+
+.status-invalid {
+    background-color: #FCE8E8;
+    color: #B42318;
+
+    padding: 10px 16px;
+    border-radius: 8px;
+
+    font-weight: 700;
+    display: inline-block;
+}
+
+
+/* =========================================
+   SEQUENCE VISUALIZATION
+========================================= */
+
+.sequence-box {
+    background-color: #F4F7FB;
+    border: 1px solid #DCE5EE;
+
+    padding: 18px;
+    border-radius: 10px;
+
+    overflow-wrap: anywhere;
+
+    font-family: monospace;
+    line-height: 2;
+    font-size: 15px;
+}
+
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.footer-container {
+    text-align: center;
+    color: #8294A6;
+    font-size: 13px;
+    padding: 20px 0 5px 0;
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 768px) {
+
+    .block-container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
+# =========================================================
+# 3. SIDEBAR
+# =========================================================
+
+with st.sidebar:
+
+    st.markdown("## 🧬 Genome Tools")
+
+    st.caption("BIOINFORMATICS WORKSPACE")
+
+    st.divider()
+
+    st.markdown("### About this tool")
+
+    st.write(
+        "Upload and validate biological files, "
+        "inspect their contents, and explore "
+        "sequence and structural information."
+    )
+
+    st.divider()
+
+    st.markdown("### Supported Formats")
+
+    st.markdown("""
+    **Sequence Files**
+    - FASTA
+    - FASTQ
+    - GenBank
+
+    **Genome Annotation**
+    - GFF
+    - GFF3
+    - GTF
+    - VCF
+
+    **Structural Files**
+    - PDB
+    - mmCIF
+    """)
+
+    st.divider()
+
+    st.markdown("### Main Features")
+
+    st.markdown("""
+    - File format detection
+    - Basic file validation
+    - Sequence statistics
+    - GC content analysis
+    - Ambiguous base detection
+    - Structural file inspection
+    - CSV result export
+    """)
+
+    st.divider()
+
+    st.caption("Built with Python and Biopython")
+
+    st.caption("Version 1.0")
+
+
+# =========================================================
+# 4. SUPPORTED FILE FORMATS
 # =========================================================
 
 SUPPORTED_FORMATS = {
@@ -57,7 +415,7 @@ SUPPORTED_FORMATS = {
 
 
 # =========================================================
-# 3. IUPAC AMBIGUOUS BASE DEFINITIONS
+# 5. IUPAC AMBIGUOUS BASE DEFINITIONS
 # =========================================================
 
 IUPAC_AMBIGUOUS_BASES = {
@@ -80,7 +438,7 @@ NUCLEOTIDE_ALPHABET = set(
 
 
 # =========================================================
-# 4. FILE READING AND FORMAT DETECTION
+# 6. FILE READING AND FORMAT DETECTION
 # =========================================================
 
 def read_uploaded_file(uploaded_file):
@@ -88,9 +446,20 @@ def read_uploaded_file(uploaded_file):
     file_bytes = uploaded_file.getvalue()
 
     if uploaded_file.name.lower().endswith(".gz"):
-        file_bytes = gzip.decompress(file_bytes)
 
-    return file_bytes.decode("utf-8", errors="replace")
+        try:
+            file_bytes = gzip.decompress(file_bytes)
+
+        except Exception as error:
+
+            raise ValueError(
+                f"Unable to decompress the GZIP file: {error}"
+            )
+
+    return file_bytes.decode(
+        "utf-8",
+        errors="replace"
+    )
 
 
 def detect_format(filename):
@@ -137,7 +506,7 @@ def detect_format(filename):
 
 
 # =========================================================
-# 5. GENERAL DISPLAY FUNCTIONS
+# 7. GENERAL DISPLAY FUNCTIONS
 # =========================================================
 
 def show_dataframe(data, title=None):
@@ -146,6 +515,7 @@ def show_dataframe(data, title=None):
         st.subheader(title)
 
     if data:
+
         st.dataframe(
             pd.DataFrame(data),
             use_container_width=True,
@@ -156,25 +526,39 @@ def show_dataframe(data, title=None):
 def show_status(errors, warnings_list):
 
     if errors:
-        st.error("Invalid File")
 
-        with st.expander("View Errors"):
+        st.markdown(
+            '<div class="status-invalid">✕ Invalid File</div>',
+            unsafe_allow_html=True
+        )
+
+        with st.expander("View Errors", expanded=True):
+
             for error in errors:
-                st.write(f"- {error}")
+                st.error(error)
 
     elif warnings_list:
-        st.warning("Valid with Warnings")
+
+        st.markdown(
+            '<div class="status-warning">⚠ Valid with Warnings</div>',
+            unsafe_allow_html=True
+        )
 
         with st.expander("View Warnings"):
+
             for warning in warnings_list:
-                st.write(f"- {warning}")
+                st.warning(warning)
 
     else:
-        st.success("Valid File")
+
+        st.markdown(
+            '<div class="status-valid">✓ Valid File</div>',
+            unsafe_allow_html=True
+        )
 
 
 # =========================================================
-# 6. AMBIGUOUS BASE ANALYSIS
+# 8. AMBIGUOUS BASE ANALYSIS
 # =========================================================
 
 def analyze_ambiguous_bases(sequence):
@@ -188,9 +572,13 @@ def analyze_ambiguous_bases(sequence):
         if base in IUPAC_AMBIGUOUS_BASES:
 
             positions.append({
+
                 "Position": index,
+
                 "Base": base,
+
                 "Meaning": IUPAC_AMBIGUOUS_BASES[base]
+
             })
 
     counts = Counter(
@@ -202,9 +590,13 @@ def analyze_ambiguous_bases(sequence):
     for base, count in counts.items():
 
         summary.append({
+
             "Ambiguous Base": base,
+
             "Meaning": IUPAC_AMBIGUOUS_BASES[base],
+
             "Count": count
+
         })
 
     return summary, positions
@@ -247,17 +639,19 @@ def display_sequence_analysis(sequence):
 
     summary, positions = analyze_ambiguous_bases(sequence)
 
-    st.subheader("Ambiguous Bases Analysis")
+    st.markdown("#### Ambiguous Bases Analysis")
 
     col1, col2 = st.columns(2)
 
     with col1:
+
         st.metric(
             "Total Ambiguous Bases",
-            len(positions)
+            f"{len(positions):,}"
         )
 
     with col2:
+
         st.metric(
             "Different Ambiguous Symbols",
             len(summary)
@@ -299,15 +693,7 @@ def display_sequence_analysis(sequence):
 
         st.markdown(
             f"""
-            <div style="
-                background-color:#F4F4F4;
-                padding:15px;
-                border-radius:8px;
-                overflow-wrap:anywhere;
-                font-family:monospace;
-                line-height:2;
-                font-size:15px;
-            ">
+            <div class="sequence-box">
                 {highlighted}
             </div>
             """,
@@ -320,7 +706,7 @@ def display_sequence_analysis(sequence):
 
 
 # =========================================================
-# 7. FASTA VALIDATOR
+# 9. FASTA VALIDATOR
 # =========================================================
 
 def validate_fasta(content):
@@ -420,9 +806,13 @@ def validate_fasta(content):
             })
 
         duplicate_ids = [
+
             identifier
+
             for identifier, count in Counter(identifiers).items()
+
             if count > 1
+
         ]
 
         if duplicate_ids:
@@ -444,7 +834,7 @@ def validate_fasta(content):
 
 
 # =========================================================
-# 8. GENBANK VALIDATOR
+# 10. GENBANK VALIDATOR
 # =========================================================
 
 def validate_genbank(content):
@@ -515,7 +905,7 @@ def validate_genbank(content):
 
 
 # =========================================================
-# 9. GFF3 / GFF / GTF VALIDATOR
+# 11. GFF3 / GFF / GTF VALIDATOR
 # =========================================================
 
 def validate_gff(content, file_format):
@@ -610,7 +1000,7 @@ def validate_gff(content, file_format):
 
 
 # =========================================================
-# 10. VCF VALIDATOR
+# 12. VCF VALIDATOR
 # =========================================================
 
 def validate_vcf(content):
@@ -727,7 +1117,7 @@ def validate_vcf(content):
 
 
 # =========================================================
-# 11. FASTQ VALIDATOR
+# 13. FASTQ VALIDATOR
 # =========================================================
 
 def validate_fastq(content):
@@ -808,7 +1198,7 @@ def validate_fastq(content):
 
 
 # =========================================================
-# 12. PDB VALIDATOR
+# 14. PDB VALIDATOR
 # =========================================================
 
 def validate_pdb(content):
@@ -893,7 +1283,7 @@ def validate_pdb(content):
 
 
 # =========================================================
-# 13. MMCIF VALIDATOR
+# 15. MMCIF VALIDATOR
 # =========================================================
 
 def validate_mmcif(content):
@@ -978,30 +1368,37 @@ def validate_mmcif(content):
 
 
 # =========================================================
-# 14. MAIN VALIDATION ROUTER
+# 16. MAIN VALIDATION ROUTER
 # =========================================================
 
 def validate_file(content, file_format):
 
     if file_format == "FASTA":
+
         return validate_fasta(content)
 
     elif file_format == "GenBank":
+
         return validate_genbank(content)
 
     elif file_format in ["GFF3", "GFF", "GTF"]:
+
         return validate_gff(content, file_format)
 
     elif file_format == "VCF":
+
         return validate_vcf(content)
 
     elif file_format == "FASTQ":
+
         return validate_fastq(content)
 
     elif file_format == "PDB":
+
         return validate_pdb(content)
 
     elif file_format == "mmCIF":
+
         return validate_mmcif(content)
 
     return (
@@ -1012,15 +1409,28 @@ def validate_file(content, file_format):
 
 
 # =========================================================
-# 15. APPLICATION INTERFACE
+# 17. PROFESSIONAL APPLICATION INTERFACE
 # =========================================================
 
-st.divider()
+st.markdown(
+    '<div class="section-heading">📂 Upload & Analyze Biological Files</div>',
+    unsafe_allow_html=True
+)
 
-st.subheader("Upload Biological File")
+st.markdown("""
+<div class="info-card">
+Upload a biological file to identify its format, examine its
+structure, and perform basic validation and sequence analysis.
+</div>
+""", unsafe_allow_html=True)
+
+
+# ---------------------------------------------------------
+# FILE UPLOADER
+# ---------------------------------------------------------
 
 uploaded_file = st.file_uploader(
-    "Choose a file",
+    "Choose a biological file",
     type=[
         "fasta", "fa", "fna", "faa",
         "gb", "gbk", "gbff",
@@ -1030,56 +1440,137 @@ uploaded_file = st.file_uploader(
         "pdb", "ent",
         "cif", "mmcif",
         "gz"
-    ]
+    ],
+    help=(
+        "Supported formats include FASTA, GenBank, GFF, "
+        "VCF, FASTQ, PDB and mmCIF."
+    )
 )
 
+
+# ---------------------------------------------------------
+# UPLOAD INFORMATION
+# ---------------------------------------------------------
 
 if uploaded_file is not None:
 
     file_format = detect_format(uploaded_file.name)
 
-    st.write("**File Name:**", uploaded_file.name)
+    file_size = uploaded_file.size
 
-    if file_format:
+    file_size_kb = file_size / 1024
 
-        st.write("**Detected Format:**", file_format)
+    st.markdown("### 📄 Uploaded File Information")
+
+    info_col1, info_col2, info_col3 = st.columns(3)
+
+    with info_col1:
+
+        st.metric(
+            "File Name",
+            uploaded_file.name
+        )
+
+    with info_col2:
+
+        st.metric(
+            "File Size",
+            f"{file_size_kb:,.2f} KB"
+        )
+
+    with info_col3:
+
+        st.metric(
+            "Detected Format",
+            file_format if file_format else "Unknown"
+        )
+
+    if not file_format:
+
+        st.error(
+            "Unsupported file format. Please upload a supported biological file."
+        )
 
     else:
 
-        st.error("Unsupported file format.")
+        st.success(
+            f"File successfully uploaded. Detected format: {file_format}"
+        )
 
-    if st.button("Validate File", type="primary"):
+        st.divider()
 
-        if not file_format:
+        # -------------------------------------------------
+        # VALIDATION BUTTON
+        # -------------------------------------------------
 
-            st.error(
-                "The uploaded file format is not supported."
-            )
+        validate_clicked = st.button(
+            "🔬 Validate & Analyze File",
+            type="primary",
+            use_container_width=True
+        )
 
-        else:
+        if validate_clicked:
 
             try:
 
-                content = read_uploaded_file(uploaded_file)
+                with st.spinner(
+                    "Reading and validating your biological file..."
+                ):
 
-                errors, warnings_list, records_data = (
-                    validate_file(content, file_format)
-                )
+                    content = read_uploaded_file(uploaded_file)
+
+                    errors, warnings_list, records_data = (
+                        validate_file(content, file_format)
+                    )
+
+                # -----------------------------------------
+                # VALIDATION RESULTS
+                # -----------------------------------------
 
                 st.divider()
 
-                st.subheader("Validation Results")
+                st.markdown(
+                    '<div class="section-heading">📊 Validation Results</div>',
+                    unsafe_allow_html=True
+                )
 
-                show_status(errors, warnings_list)
+                show_status(
+                    errors,
+                    warnings_list
+                )
+
+                # -----------------------------------------
+                # DISPLAY RESULTS
+                # -----------------------------------------
 
                 if records_data:
 
-                    st.subheader("File Summary")
+                    st.divider()
 
-                    st.metric(
-                        "Total Records",
-                        len(records_data)
+                    st.markdown(
+                        '<div class="section-heading">📈 Analysis Overview</div>',
+                        unsafe_allow_html=True
                     )
+
+                    metric1, metric2 = st.columns(2)
+
+                    with metric1:
+
+                        st.metric(
+                            "Total Records",
+                            f"{len(records_data):,}"
+                        )
+
+                    with metric2:
+
+                        st.metric(
+                            "File Format",
+                            file_format
+                        )
+
+                    # =====================================
+                    # FASTA RESULTS
+                    # =====================================
 
                     if file_format == "FASTA":
 
@@ -1095,7 +1586,7 @@ if uploaded_file is not None:
 
                                 "Sequence Type": record["Sequence Type"],
 
-                                "Length": record["Length"],
+                                "Length (nt)": record["Length"],
 
                                 "GC Content (%)": record["GC Content (%)"],
 
@@ -1103,64 +1594,202 @@ if uploaded_file is not None:
 
                             })
 
+                        overview_tab, detailed_tab, export_tab = st.tabs([
+                            "📊 Sequence Overview",
+                            "🔬 Detailed Sequence Analysis",
+                            "📥 Export Results"
+                        ])
+
+                        # ---------------------------------
+                        # TAB 1: OVERVIEW
+                        # ---------------------------------
+
+                        with overview_tab:
+
+                            st.markdown("### FASTA Sequence Summary")
+
+                            st.dataframe(
+                                pd.DataFrame(summary_data),
+                                use_container_width=True,
+                                hide_index=True
+                            )
+
+                            st.markdown("### Overall Sequence Statistics")
+
+                            total_length = sum(
+                                record["Length"]
+                                for record in records_data
+                            )
+
+                            total_ambiguous = sum(
+                                record["Ambiguous Bases"]
+                                for record in records_data
+                            )
+
+                            average_length = (
+                                total_length / len(records_data)
+                            )
+
+                            average_gc = (
+                                sum(
+                                    record["GC Content (%)"]
+                                    for record in records_data
+                                ) / len(records_data)
+                            )
+
+                            stat1, stat2, stat3, stat4 = st.columns(4)
+
+                            stat1.metric(
+                                "Total Nucleotides",
+                                f"{total_length:,}"
+                            )
+
+                            stat2.metric(
+                                "Average Length",
+                                f"{average_length:,.2f}"
+                            )
+
+                            stat3.metric(
+                                "Average GC Content",
+                                f"{average_gc:.2f}%"
+                            )
+
+                            stat4.metric(
+                                "Ambiguous Bases",
+                                f"{total_ambiguous:,}"
+                            )
+
+                            st.caption(
+                                "Average GC content is the arithmetic mean "
+                                "of the individual record GC percentages."
+                            )
+
+                        # ---------------------------------
+                        # TAB 2: DETAILED ANALYSIS
+                        # ---------------------------------
+
+                        with detailed_tab:
+
+                            st.markdown("### Individual Sequence Analysis")
+
+                            st.caption(
+                                "Expand a sequence to inspect its nucleotide "
+                                "composition and ambiguous base positions."
+                            )
+
+                            for index, record in enumerate(
+                                records_data,
+                                start=1
+                            ):
+
+                                with st.expander(
+                                    f"Sequence {index}: {record['Sequence ID']}",
+                                    expanded=(index == 1)
+                                ):
+
+                                    col1, col2, col3 = st.columns(3)
+
+                                    with col1:
+
+                                        st.metric(
+                                            "Sequence Length",
+                                            f"{record['Length']:,} nt"
+                                        )
+
+                                    with col2:
+
+                                        st.metric(
+                                            "GC Content",
+                                            f"{record['GC Content (%)']}%"
+                                        )
+
+                                    with col3:
+
+                                        st.metric(
+                                            "Ambiguous Bases",
+                                            record["Ambiguous Bases"]
+                                        )
+
+                                    st.markdown("#### Sequence Information")
+
+                                    st.write(
+                                        "**Description:**",
+                                        record["Description"]
+                                    )
+
+                                    st.write(
+                                        "**Sequence Type:**",
+                                        record["Sequence Type"]
+                                    )
+
+                                    display_sequence_analysis(
+                                        record["Sequence"]
+                                    )
+
+                        # ---------------------------------
+                        # TAB 3: EXPORT
+                        # ---------------------------------
+
+                        with export_tab:
+
+                            st.markdown("### Download Analysis Results")
+
+                            summary_df = pd.DataFrame(summary_data)
+
+                            csv_data = summary_df.to_csv(
+                                index=False
+                            ).encode("utf-8")
+
+                            st.download_button(
+                                label="📥 Download FASTA Summary (CSV)",
+                                data=csv_data,
+                                file_name="fasta_analysis_summary.csv",
+                                mime="text/csv",
+                                use_container_width=True
+                            )
+
+                            st.caption(
+                                "The exported file contains sequence identifiers, "
+                                "descriptions, lengths, GC content, and ambiguous base counts."
+                            )
+
+                    # =====================================
+                    # OTHER FILE FORMATS
+                    # =====================================
+
+                    else:
+
+                        st.markdown("### Parsed File Records")
+
+                        results_df = pd.DataFrame(records_data)
+
                         st.dataframe(
-                            pd.DataFrame(summary_data),
+                            results_df,
                             use_container_width=True,
                             hide_index=True
                         )
 
-                        # Detailed analysis for every FASTA record
+                        st.markdown("### Export Results")
 
-                        st.divider()
+                        csv_data = results_df.to_csv(
+                            index=False
+                        ).encode("utf-8")
 
-                        st.header("Detailed FASTA Analysis")
+                        st.download_button(
+                            label="📥 Download Analysis Results (CSV)",
+                            data=csv_data,
+                            file_name=f"{file_format.lower()}_analysis.csv",
+                            mime="text/csv",
+                            use_container_width=True
+                        )
 
-                        for index, record in enumerate(
-                            records_data, start=1
-                        ):
+                else:
 
-                            with st.expander(
-                                f"Sequence {index}: {record['Sequence ID']}",
-                                expanded=(index == 1)
-                            ):
+                    if not errors:
 
-                                col1, col2, col3 = st.columns(3)
-
-                                col1.metric(
-                                    "Sequence Length",
-                                    f"{record['Length']:,} bp"
-                                )
-
-                                col2.metric(
-                                    "GC Content",
-                                    f"{record['GC Content (%)']}%"
-                                )
-
-                                col3.metric(
-                                    "Ambiguous Bases",
-                                    record["Ambiguous Bases"]
-                                )
-
-                                st.write(
-                                    "**Description:**",
-                                    record["Description"]
-                                )
-
-                                st.write(
-                                    "**Sequence Type:**",
-                                    record["Sequence Type"]
-                                )
-
-                                display_sequence_analysis(
-                                    record["Sequence"]
-                                )
-
-                    else:
-
-                        st.dataframe(
-                            pd.DataFrame(records_data),
-                            use_container_width=True,
-                            hide_index=True
+                        st.info(
+                            "The file was processed, but no records "
+                            "are available for display."
                         )
 
             except Exception as error:
@@ -1171,12 +1800,24 @@ if uploaded_file is not None:
 
 
 # =========================================================
-# 16. FOOTER
+# 18. FOOTER
 # =========================================================
 
 st.divider()
 
-st.caption(
-    "Genome File Reader & Validator | "
-    "Basic biological file parsing and validation using Python."
-)
+st.markdown("""
+<div class="footer-container">
+
+    <strong>Genome File Reader & Validator</strong>
+
+    <br>
+
+    A bioinformatics tool for biological file parsing,
+    validation, and sequence analysis.
+
+    <br><br>
+
+    Built with Python, Streamlit, Pandas, and Biopython.
+
+</div>
+""", unsafe_allow_html=True)
